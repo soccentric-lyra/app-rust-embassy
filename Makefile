@@ -74,7 +74,7 @@ PORT     ?=
 PYTHON   ?= $(if $(filter Windows_NT,$(OS)),python,python3)
 VERSION  := $(shell sed -n 's/^version[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' Cargo.toml | head -n 1)
 
-.DEFAULT_GOAL := help
+.DEFAULT_GOAL := all
 
 # Build the Docker development image before any containerized app build.
 .PHONY: docker-image
