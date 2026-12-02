@@ -115,14 +115,18 @@ docker_args() {
         :
     else
         # Host networking lets a GDB or IDE on the host reach the OpenOCD
-        # server, and the calling uid/gid keeps the build output ours.
+        # server. Only the debugging commands need it: using it for builds
+        # forces Cargo through the host's network stack, which can break TLS
+        # verification in environments with a custom proxy CA.
         DOCKER_ARGS+=(
-            --network host
             --user "$(id -u):$(id -g)"
             --volume /dev/bus/usb:/dev/bus/usb
             --device-cgroup-rule "c $USB_MAJOR:* rmw"
             --device-cgroup-rule "c $ACM_MAJOR:* rmw"
         )
+        if [[ "${HOST_NETWORK:-0}" == 1 ]]; then
+            DOCKER_ARGS+=(--network host)
+        fi
 
         # Give the container the host's plugdev and dialout groups so device
         # permissions match the host.
@@ -231,7 +235,7 @@ cmd_reset() {
 cmd_gdbserver() {
     require_hardware gdbserver
     info "OpenOCD listening: GDB on :3333, telnet on :4444 (Ctrl-C to stop)"
-    in_container openocd -f "$OPENOCD_CFG" -c "bindto 0.0.0.0"
+    HOST_NETWORK=1 in_container openocd -f "$OPENOCD_CFG" -c "bindto 0.0.0.0"
 }
 
 cmd_debug() {
@@ -248,7 +252,7 @@ cmd_debug() {
     # OpenOCD runs in the background inside the same container and is
     # stopped when GDB exits. Its log goes to /tmp so it does not clutter
     # the GDB console.
-    in_container bash -c "
+    HOST_NETWORK=1 in_container bash -c "
         openocd -f '$OPENOCD_CFG' -l /tmp/openocd.log &
         ocd=\$!
         trap 'kill \$ocd 2>/dev/null; wait \$ocd 2>/dev/null' EXIT
