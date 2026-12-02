@@ -76,12 +76,17 @@ VERSION  := $(shell sed -n 's/^version[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/
 
 .DEFAULT_GOAL := help
 
+# Build the Docker development image before any containerized app build.
+.PHONY: docker-image
+docker-image: ## Build the Docker image used for firmware builds
+	@$(DEV) build
+
 .PHONY: all build clean rebuild lint test-host boot-contract image-check docs \
         fmt flash erase-all reset debug gdbserver serial probe size image help
 
 all: build
 
-build:
+build: docker-image
 	$(BUILD_CMD)
 
 clean:
