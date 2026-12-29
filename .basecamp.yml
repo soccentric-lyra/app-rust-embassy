@@ -1,11 +1,13 @@
 # Basecamp pipeline. Stages run in order; the first failure stops the run.
-# Runs on a stock Ubuntu with make and Docker installed and the user in the
-# docker group. No sudo is used anywhere.
+# setup installs Docker if missing and adds the user to the docker group;
+# docker-image builds the repo image only when it does not exist yet; then build.
 version: 1
 
 stages:
   - name: setup
     run: make setup
+  - name: docker-image
+    run: make docker-image
   - name: build
     run: make build
   - name: lint
