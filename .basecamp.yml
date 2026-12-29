@@ -4,6 +4,8 @@
 version: 1
 
 stages:
+  - name: sync
+    run: git reset --hard && git clean -fdx && git fetch --prune && git pull --ff-only
   - name: setup
     run: make setup
   - name: docker-image
