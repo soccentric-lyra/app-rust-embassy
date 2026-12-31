@@ -8,8 +8,13 @@ stages:
     run: make setup
   - name: build
     run: make build
+    timeout: 30m
   - name: test
     run: 'echo "not applicable: this repository has no automated tests"'
+    timeout: 10m
+    needs: [build]
   - name: lint
     run: make lint
     allow_failure: true
+    timeout: 10m
+    needs: [build]
