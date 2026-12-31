@@ -1,17 +1,15 @@
 # Basecamp pipeline. Stages run in order; the first failure stops the run.
-# setup installs Docker if missing and adds the user to the docker group;
-# docker-image builds the repo image only when it does not exist yet; then build.
+# Runs on a stock Ubuntu with make and Docker installed and the user in the
+# docker group. No sudo is used anywhere.
 version: 1
 
 stages:
-  - name: sync
-    run: git reset --hard && git clean -fdx && git fetch --prune && git pull --ff-only
   - name: setup
     run: make setup
-  - name: docker-image
-    run: make docker-image
   - name: build
     run: make build
+  - name: test
+    run: 'echo "not applicable: this repository has no automated tests"'
   - name: lint
     run: make lint
     allow_failure: true

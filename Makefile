@@ -169,3 +169,8 @@ setup: docker-install ## Prepare host: Docker (installed if missing), buildx, em
 
 docker-install: ## Install Docker if missing, add the user to docker group, verify access
 	@bash scripts/docker-install.sh
+
+# Standard fleet targets: every repository exposes setup/build/test/lint.
+.PHONY: test
+test:
+	@echo "app-rust-embassy: not applicable: this repository has no test step."
